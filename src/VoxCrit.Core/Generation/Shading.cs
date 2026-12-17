@@ -79,7 +79,7 @@ public static class Shading
                     for (int dy = -1; dy <= 1; dy++)
                         for (int dz = -1; dz <= 1; dz++)
                             if ((dx | dy | dz) != 0 && !materials.Has(x + dx, y + dy, z + dz)) open++;
-                if (open <= 3) shade -= 2;
+                if (open <= 3) shade -= m == Mat.Skin ? 1 : 2; // skin stays soft
                 else if (open <= 6) shade -= 1;
                 else if (open >= 14) shade += 1;
                 // Real overhangs only (chin, belly, cuffs): two empty cells below. A single step on a diagonal

@@ -122,7 +122,7 @@ Body                   skinned mesh (a scene root, as glTF requires)
 - **Rigid skinning**: every vertex follows exactly one bone (weight 1). Joints are rounded (ball-shaped), which hides gaps when limbs bend.
 - **One material**: a 16×16 palette texture with NEAREST sampling, so colours stay crisp.
 - **Greedy meshing**: faces of the same colour are merged. With the painted shading, a 40-voxel character is about
-  4–8k triangles and ~0.9 MB per GLB (a "flat colours" option for low-poly/mobile is planned).
+  4–6k triangles and ~0.7 MB per GLB (a "flat colours" option for low-poly/mobile is planned).
 - **Clips**: `idle` and `walk`, looping and in place. `animations[].extras.speed` is the walk's ground speed in m/s.
 - The resolved spec is embedded in `scenes[0].extras.voxcrit.spec`, so every file carries its own recipe.
 

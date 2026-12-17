@@ -17,10 +17,11 @@ namespace VoxCrit.Generation;
 /// </summary>
 public sealed class Anatomy
 {
-    public const float ArmAngleDegrees = 34f;
+    public const float ArmAngleDegrees = 24f;
 
     public float H;        // total height (top of head) in voxels
     public float HH;       // head height
+    public float U;        // body unit (height / 4.4): body widths and clothing details use this
     public float HeadW, HeadD;
     public float ShoulderY, HipY, BeltY, KneeY, AnkleY, FootH, FootLen;
     public float ShoulderHalfW, WaistHalfW, HipHalfW, HipJointX;
@@ -45,29 +46,31 @@ public sealed class Anatomy
     {
         var a = new Anatomy();
         float H = a.H = r.Resolution;
-        float headsTall = VMath.Lerp(5.2f, 3.0f, r.HeadSize);
+        float headsTall = VMath.Lerp(6.0f, 3.4f, r.HeadSize); // 0.4 → ~5 heads (+ hair): matches the concept sheets
         float hh = a.HH = H / headsTall;
+        // Body unit: body widths scale with height, NOT head size, so headSize only changes the head.
+        float u = a.U = H / 4.4f;
         float build = r.Build, muscle = r.Muscle;
         // Radii never drop below ~half a voxel, or thin limbs would vanish at low resolutions.
         float Min(float v) => Math.Max(v, 0.55f);
 
-        a.Blend = Math.Max(0.6f, 0.12f * hh);
+        a.Blend = Math.Max(0.5f, 0.08f * u);
 
         // ---------- vertical landmarks ----------
         a.FootH = Math.Max(1f, 0.045f * H);
-        float neckLen = 0.36f * hh;
+        float neckLen = 0.26f * hh;
         a.ShoulderY = H - hh - neckLen;
-        a.HipY = 0.55f * (H - hh);
+        a.HipY = 0.6f * (H - hh);
         a.AnkleY = a.FootH * 0.85f;
         a.KneeY = a.AnkleY + 0.48f * (a.HipY - a.AnkleY);
         float torsoSpan = a.ShoulderY - a.HipY;
         a.BeltY = a.HipY + 0.18f * torsoSpan;
 
         // ---------- widths ----------
-        a.ShoulderHalfW = hh * VMath.Lerp(0.72f, 1.0f, r.Shoulders) * (0.95f + 0.15f * build) * (1f + 0.08f * muscle);
-        a.WaistHalfW = a.ShoulderHalfW * VMath.Lerp(0.55f, 0.85f, r.Waist);
-        a.HipHalfW = hh * VMath.Lerp(0.55f, 0.88f, r.Hips) * (0.9f + 0.2f * build);
-        a.HipJointX = a.HipHalfW * 0.52f;
+        a.ShoulderHalfW = u * VMath.Lerp(0.72f, 1.0f, r.Shoulders) * (0.95f + 0.15f * build) * (1f + 0.08f * muscle);
+        a.WaistHalfW = a.ShoulderHalfW * VMath.Lerp(0.45f, 0.75f, r.Waist);
+        a.HipHalfW = u * VMath.Lerp(0.48f, 0.8f, r.Hips) * (0.9f + 0.2f * build);
+        a.HipJointX = a.HipHalfW * 0.48f;
 
         // ---------- head ----------
         float longHead = r.Head == "long" ? 0.88f : 1f;
@@ -96,31 +99,31 @@ public sealed class Anatomy
             .WithMaterial(Mat.Blush));
 
         // ---------- neck ----------
-        float neckR = Min(hh * 0.2f * (0.9f + 0.3f * muscle + 0.1f * build));
+        float neckR = Min(u * 0.17f * (0.9f + 0.3f * muscle + 0.1f * build));
         var neckBase = new Vector3(0, a.ShoulderY - 0.15f * hh, -0.03f * hh);
         var neckTop = new Vector3(0, H - 0.75f * hh, -0.05f * hh);
         a.Body.Add(Shape.Cone(neckBase, neckTop, neckR * 1.05f, neckR, Neck));
 
         // ---------- torso (bone chosen by height) ----------
-        a.ChestRZ = hh * VMath.Lerp(0.34f, 0.46f, r.Chest) * (1f + 0.1f * muscle);
-        a.ChestY = a.ShoulderY - 0.45f * hh;
-        a.Body.Add(Shape.Ellipsoid(new Vector3(0, a.ChestY, 0.02f * hh), new Vector3(a.ShoulderHalfW * 0.9f, 0.55f * hh, a.ChestRZ), Chest).AsTorso());
-        a.Body.Add(Shape.Ellipsoid(new Vector3(0, a.ShoulderY - 0.08f * hh, -0.03f * hh), new Vector3(a.ShoulderHalfW * 0.78f, 0.18f * hh, a.ChestRZ * 0.75f), Chest).AsTorso());
+        a.ChestRZ = u * VMath.Lerp(0.29f, 0.4f, r.Chest) * (1f + 0.1f * muscle);
+        a.ChestY = a.ShoulderY - 0.4f * u;
+        a.Body.Add(Shape.Ellipsoid(new Vector3(0, a.ChestY, 0.02f * u), new Vector3(a.ShoulderHalfW * 0.88f, 0.48f * u, a.ChestRZ), Chest).AsTorso());
+        a.Body.Add(Shape.Ellipsoid(new Vector3(0, a.ShoulderY - 0.08f * u, -0.03f * u), new Vector3(a.ShoulderHalfW * 0.6f, 0.2f * u, a.ChestRZ * 0.75f), Chest).AsTorso());
         float waistCy = (a.HipY + a.ChestY) / 2;
-        float waistRZ = hh * 0.33f;
+        float waistRZ = u * 0.29f;
         a.Body.Add(Shape.Ellipsoid(new Vector3(0, waistCy, 0), new Vector3(a.WaistHalfW, (a.ChestY - a.HipY) * 0.6f, waistRZ), Spine).AsTorso());
-        a.Body.Add(Shape.Ellipsoid(new Vector3(0, a.HipY + 0.05f * hh, -0.02f * hh), new Vector3(a.HipHalfW, 0.42f * hh, hh * 0.36f), Hips).AsTorso());
+        a.Body.Add(Shape.Ellipsoid(new Vector3(0, a.HipY + 0.05f * u, -0.02f * u), new Vector3(a.HipHalfW, 0.42f * u, u * 0.32f), Hips).AsTorso());
         float glute = 0.8f + 0.4f * r.Hips;
         foreach (float sx in new[] { 1f, -1f })
-            a.Body.Add(Shape.Ellipsoid(new Vector3(sx * a.HipHalfW * 0.45f, a.HipY - 0.05f * hh, -0.2f * hh), new Vector3(0.32f, 0.32f, 0.25f) * hh * glute, Hips).AsTorso());
+            a.Body.Add(Shape.Ellipsoid(new Vector3(sx * a.HipHalfW * 0.45f, a.HipY - 0.05f * u, -0.2f * u), new Vector3(0.32f, 0.32f, 0.25f) * u * glute, Hips).AsTorso());
         if (r.Belly > 0.05f)
-            a.Body.Add(Shape.Ellipsoid(new Vector3(0, waistCy - 0.12f * hh, 0.24f * hh * r.Belly),
-                new Vector3(a.WaistHalfW * (0.85f + 0.25f * r.Belly), 0.55f * hh * (0.7f + 0.5f * r.Belly), hh * (0.3f + 0.3f * r.Belly)), Spine).AsTorso());
-        a.TorsoFrontAtBelt = Math.Max(waistRZ, hh * 0.36f) + (r.Belly > 0.05f ? hh * 0.2f * r.Belly : 0);
+            a.Body.Add(Shape.Ellipsoid(new Vector3(0, waistCy - 0.12f * u, 0.24f * u * r.Belly),
+                new Vector3(a.WaistHalfW * (0.85f + 0.25f * r.Belly), 0.55f * u * (0.7f + 0.5f * r.Belly), u * (0.3f + 0.3f * r.Belly)), Spine).AsTorso());
+        a.TorsoFrontAtBelt = Math.Max(waistRZ, u * 0.36f) + (r.Belly > 0.05f ? u * 0.2f * r.Belly : 0);
         if (r.Bust > 0.05f)
         {
-            a.BustR = hh * 0.27f * MathF.Pow(r.Bust, 0.7f);
-            a.BustY = a.ChestY - 0.12f * hh;
+            a.BustR = u * 0.27f * MathF.Pow(r.Bust, 0.7f);
+            a.BustY = a.ChestY - 0.12f * u;
             foreach (float sx in new[] { 1f, -1f })
                 a.Body.Add(Shape.Ellipsoid(new Vector3(sx * a.ShoulderHalfW * 0.4f, a.BustY, a.ChestRZ * 0.55f), new Vector3(1f, 0.9f, 0.85f) * a.BustR, Chest).AsTorso());
         }
@@ -132,7 +135,7 @@ public sealed class Anatomy
         a.Pivots[Head] = new Vector3(0, H - 0.9f * hh, -0.04f * hh);
 
         // ---------- arms (A-pose) ----------
-        a.ArmR = Min(hh * VMath.Lerp(0.2f, 0.28f, build) * (1f + 0.25f * muscle));
+        a.ArmR = Min(u * VMath.Lerp(0.17f, 0.23f, build) * (1f + 0.25f * muscle));
         a.UpperArmLen = 0.165f * H;
         a.LowerArmLen = 0.14f * H;
         a.HandLen = 0.12f * H;
@@ -143,13 +146,13 @@ public sealed class Anatomy
             float sx = side == 0 ? 1 : -1;
             var dir = new Vector3(a.ArmDirLeft.X * sx, a.ArmDirLeft.Y, 0);
             byte up = side == 0 ? LeftUpperArm : RightUpperArm, low = side == 0 ? LeftLowerArm : RightLowerArm, hand = side == 0 ? LeftHand : RightHand;
-            var shoulder = new Vector3(sx * (a.ShoulderHalfW - a.ArmR * 0.55f), a.ShoulderY - a.ArmR * 0.9f, 0);
+            var shoulder = new Vector3(sx * (a.ShoulderHalfW - a.ArmR * 0.55f), a.ShoulderY - a.ArmR * 1.1f - 0.03f * u, 0);
             var elbow = shoulder + dir * a.UpperArmLen;
             var wrist = elbow + dir * a.LowerArmLen;
             a.Pivots[up] = shoulder; a.Pivots[low] = elbow; a.Pivots[hand] = wrist;
 
             float r0 = a.ArmR * (1f + 0.15f * muscle);
-            a.Body.Add(Shape.Sphere(shoulder, a.ArmR * 1.15f * (1f + 0.25f * muscle), up).WithSegment(shoulder, elbow)); // deltoid / ball joint
+            a.Body.Add(Shape.Sphere(shoulder, a.ArmR * 1.1f * (1f + 0.2f * muscle), up).WithSegment(shoulder, elbow)); // deltoid / ball joint
             a.Body.Add(Shape.Cone(shoulder, elbow, r0, Min(a.ArmR * 0.82f), up));
             a.Body.Add(Shape.Cone(elbow, wrist, Min(a.ArmR * 0.88f * (1f + 0.1f * muscle)), Min(a.ArmR * 0.68f), low));
 
@@ -158,7 +161,7 @@ public sealed class Anatomy
             var tip = wrist + dir * a.HandLen;
             var palm = wrist + dir * (a.HandLen * 0.5f);
             a.PalmCenter[side] = palm;
-            var half = new Vector3(Math.Max(0.6f, hh * 0.16f), a.HandLen * 0.5f, Math.Max(0.7f, hh * 0.24f));
+            var half = new Vector3(Math.Max(0.55f, u * 0.13f), a.HandLen * 0.5f, Math.Max(0.65f, u * 0.2f));
             a.Body.Add(Shape.Box(palm, half, Math.Min(half.X, half.Z) * 0.7f, hand).WithRotation(handRot).WithSegment(wrist, tip));
             var thumbA = wrist + dir * (a.HandLen * 0.2f) + new Vector3(0, 0, half.Z * 0.7f);
             var thumbB = wrist + dir * (a.HandLen * 0.55f) + new Vector3(-sx * half.X * 0.3f, 0, half.Z * 1.25f);
@@ -166,10 +169,10 @@ public sealed class Anatomy
         }
 
         // ---------- legs ----------
-        float thighR = Min(hh * VMath.Lerp(0.34f, 0.44f, build) * (1f + 0.15f * muscle) * (0.9f + 0.2f * r.Hips));
+        float thighR = Min(u * VMath.Lerp(0.32f, 0.4f, build) * (1f + 0.15f * muscle) * (0.9f + 0.2f * r.Hips));
         float kneeR = Min(thighR * 0.66f), ankleR = Min(kneeR * 0.68f);
         a.FootLen = 0.15f * H;
-        float footHalfW = Math.Max(0.6f, hh * 0.17f * (0.9f + 0.2f * build));
+        float footHalfW = Math.Max(0.6f, u * 0.15f * (0.9f + 0.2f * build));
         for (int side = 0; side < 2; side++)
         {
             float sx = side == 0 ? 1 : -1;
@@ -182,7 +185,7 @@ public sealed class Anatomy
             a.Body.Add(Shape.Cone(knee, ankle, kneeR, ankleR, low));
             // Calf muscle.
             var calfC = knee + (ankle - knee) * 0.3f + new Vector3(0, 0, -kneeR * 0.35f);
-            a.Body.Add(Shape.Ellipsoid(calfC, new Vector3(kneeR * 1.0f, (a.KneeY - a.AnkleY) * 0.3f, kneeR * 1.05f) * (1f + 0.15f * muscle), low)
+            a.Body.Add(Shape.Ellipsoid(calfC, new Vector3(kneeR * 0.9f, (a.KneeY - a.AnkleY) * 0.3f, kneeR * 0.95f) * (1f + 0.15f * muscle), low)
                 .WithSegment(knee, ankle));
             // Oversized foot: from a little behind the ankle to the toes. Bottom sits exactly on y = 0.
             float fh = a.FootH * 1.15f;

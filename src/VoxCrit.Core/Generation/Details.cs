@@ -57,8 +57,9 @@ public static class Details
 
         // Brows: a row above the eyes, sticking out a little on detailed heads.
         bool protrude = r.Resolution >= 32;
-        for (int dx = -1; dx < eyeW + (r.Resolution >= 24 ? 1 : 0); dx++)
-            if (ex + dx >= 0) PaintPair(vol, ex + dx, eyeTop + 1, Mat.Brow, protrude);
+        // Never closer than one cell to the centre, so the two brows can't join into one band.
+        for (int dx = 0; dx < eyeW + (r.Resolution >= 24 ? 1 : 0); dx++)
+            if (ex + dx >= 1) PaintPair(vol, ex + dx, eyeTop + 1, Mat.Brow, protrude);
 
         // Mouth (hidden by full beards).
         if (r.Beard != "full" && r.Resolution >= 16)
@@ -71,7 +72,7 @@ public static class Details
 
     private static void Buckle(VoxelVolume vol, Anatomy a)
     {
-        float hh = a.HH;
+        float hh = a.U; // body unit
         int bw = VMath.Max(1, VMath.R(0.13f * hh));
         int bh = VMath.Max(0, VMath.R(0.06f * hh));
         int by = Cell(a.BeltY);
@@ -91,7 +92,7 @@ public static class Details
 
     private static void Pouches(VoxelVolume vol, Anatomy a)
     {
-        float hh = a.HH;
+        float hh = a.U; // body unit
         int pw = VMath.Max(1, VMath.R(0.28f * hh));
         int ph = VMath.Max(1, VMath.R(0.3f * hh));
         int depth = VMath.Max(1, VMath.R(0.1f * hh));

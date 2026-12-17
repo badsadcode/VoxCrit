@@ -92,6 +92,7 @@ public static class Wardrobe
                     .WithMaterial(Mat.Hair).WithNoise(0.05f * hh, 0.2f * hh));
         }
 
+        float u = a.U;
         // ------------------------------------------------------------------ clothing
         static bool Torso(byte b) => b == Hips || b == Spine || b == Chest;
         static bool Either(byte b, byte l, byte rr) => b == l || b == rr;
@@ -102,16 +103,16 @@ public static class Wardrobe
         if (adventurer)
         {
             float open = a.ShoulderHalfW * 0.16f;
-            float neckOpen = Math.Max(0.6f, 0.12f * hh);
+            float neckOpen = Math.Max(0.6f, 0.12f * u);
             layers.Add(new Layer("jacket", Mat.Jacket, pr =>
             {
                 bool front = pr.P.Z > 0;
-                float wrinkle = (N(pr.P, 0.3f * hh) - 0.5f) * M(0.012f);
+                float wrinkle = (N(pr.P, 0.3f * u) - 0.5f) * M(0.012f);
                 if (pr.Bone == Neck)
                     return pr.Along < 0.5f && !(front && Math.Abs(pr.P.X) < neckOpen) ? M(0.075f) : -1; // collar
                 if (Torso(pr.Bone))
                 {
-                    if (pr.P.Y < a.BeltY - 0.4f * hh) return -1;
+                    if (pr.P.Y < a.BeltY - 0.4f * u) return -1;
                     if (front && Math.Abs(pr.P.X) < open) return -1; // open front shows the shirt
                     return M(0.045f) + wrinkle;
                 }
@@ -130,7 +131,7 @@ public static class Wardrobe
 
         if (!baseOutfit)
         {
-            float beltHalf = Math.Max(0.5f, 0.07f * hh);
+            float beltHalf = Math.Max(0.5f, 0.07f * u);
             layers.Add(new Layer("belt", Mat.Belt, pr => Torso(pr.Bone) && Math.Abs(pr.P.Y - a.BeltY) <= beltHalf ? M(0.045f) : -1));
 
             float shoeTop = adventurer ? 0.6f : 0.9f;
@@ -145,7 +146,7 @@ public static class Wardrobe
             float pantsEnd = adventurer ? 0.62f : 0.93f;
             layers.Add(new Layer("pants", Mat.Pants, pr =>
             {
-                if (Torso(pr.Bone)) return pr.P.Y <= a.BeltY + 0.05f * hh ? M(0.028f) : -1;
+                if (Torso(pr.Bone)) return pr.P.Y <= a.BeltY + 0.05f * u ? M(0.028f) : -1;
                 if (Either(pr.Bone, LeftUpperLeg, RightUpperLeg)) return M(0.028f);
                 if (Either(pr.Bone, LeftLowerLeg, RightLowerLeg) && pr.Along <= pantsEnd)
                     return !adventurer && pr.Along > pantsEnd - 0.07f ? M(0.045f) : M(0.028f); // hem
@@ -155,7 +156,7 @@ public static class Wardrobe
             bool longSleeves = adventurer || r.Sleeves == "long";
             layers.Add(new Layer("shirt", Mat.Shirt, pr =>
             {
-                if (Torso(pr.Bone)) return pr.P.Y > a.BeltY - 0.1f * hh ? M(0.02f) : -1;
+                if (Torso(pr.Bone)) return pr.P.Y > a.BeltY - 0.1f * u ? M(0.02f) : -1;
                 if (Either(pr.Bone, LeftUpperArm, RightUpperArm))
                 {
                     if (longSleeves) return M(0.02f);
@@ -170,8 +171,8 @@ public static class Wardrobe
         {
             layers.Add(new Layer("underwear", Mat.Underwear, pr =>
             {
-                if (pr.Bone == Hips && pr.P.Y < a.BeltY - 0.05f * hh) return 0; // painted on, no bulk
-                if (Either(pr.Bone, LeftUpperLeg, RightUpperLeg) && pr.Along < 0.16f) return 0;
+                if (pr.Bone == Hips && pr.P.Y < a.BeltY) return 0; // painted on, no bulk
+                if (Either(pr.Bone, LeftUpperLeg, RightUpperLeg) && pr.Along < 0.3f) return 0;
                 if (r.Bust > 0.05f && Torso(pr.Bone) && pr.P.Y - a.BustY <= a.BustR * 0.55f && a.BustY - pr.P.Y <= a.BustR * 0.8f) return 0;
                 return -1;
             }));

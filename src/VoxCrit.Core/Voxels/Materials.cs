@@ -59,7 +59,7 @@ public static class Mat
 
     public static Look LookOf(byte material) => material switch
     {
-        Skin => new Look(0.2f, 4f),
+        Skin => new Look(0.1f, 5f),
         Blush => new Look(0.3f, 3f),
         Hair => new Look(1.4f, 1.5f, streaks: true),
         Brow => new Look(0f, 1f),
