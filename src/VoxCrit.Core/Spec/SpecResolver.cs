@@ -32,20 +32,52 @@ public static class SpecResolver
         var rng = new Rng(r.Seed);
 
         // ---- Random draws, always in this order (append new draws at the end only!) ----
+        // Seed format v2 (VoxCrit 0.2). Characters from 0.1 seeds look different in 0.2.
         string rName = Catalog.RandomName(rng);
-        float rHeight = rng.Range(1.62f, 1.95f);
-        float rBuild = (rng.Range(0f, 1f) + rng.Range(0f, 1f)) * 0.5f; // bell-ish: most people are average
-        float rHeadSize = rng.Range(0.15f, 0.55f);
+        // Body frame: a hidden draw that keeps the shape sliders coherent (broad shoulders + narrow hips,
+        // or the reverse). Each slider can still be overridden on its own.
+        double frameRoll = rng.NextDouble();
+        int frame = frameRoll < 0.45 ? 0 : frameRoll < 0.9 ? 1 : 2; // 0 = masculine, 1 = feminine, 2 = in between
+        float F(float mascMin, float mascMax, float femMin, float femMax, float midMin, float midMax)
+        {
+            float t = rng.Range(0f, 1f);
+            return frame switch
+            {
+                0 => VMath.Lerp(mascMin, mascMax, t),
+                1 => VMath.Lerp(femMin, femMax, t),
+                _ => VMath.Lerp(midMin, midMax, t),
+            };
+        }
+        float rHeight = F(1.68f, 1.95f, 1.55f, 1.80f, 1.60f, 1.85f);
+        float rBuild = (rng.Range(0f, 1f) + rng.Range(0f, 1f)) * 0.5f;
+        float rHeadSize = rng.Range(0.25f, 0.6f);
+        float rShoulders = F(0.45f, 0.95f, 0.1f, 0.45f, 0.3f, 0.6f);
+        float rChest = F(0.3f, 0.8f, 0.2f, 0.5f, 0.3f, 0.6f);
+        float rWaist = F(0.4f, 0.8f, 0.05f, 0.4f, 0.3f, 0.6f);
+        float rHips = F(0.15f, 0.45f, 0.55f, 0.95f, 0.35f, 0.65f);
+        float rBelly = rng.Chance(0.25) ? rng.Range(0.35f, 0.9f) : rng.Range(0f, 0.15f);
+        float rMuscle = F(0f, 0.8f, 0f, 0.5f, 0f, 0.6f);
+        float rBust = F(0f, 0f, 0.3f, 0.8f, 0f, 0.2f);
         string rHead = rng.Pick(Catalog.Heads);
-        string rHair = PickWeighted(rng, Catalog.Hair, new[] { 1f, 4f, 3f, 1f });
-        string rBeard = PickWeighted(rng, Catalog.Beards, new[] { 5f, 2f, 2f });
+        string rHair = PickWeighted(rng, Catalog.Hair, frame switch
+        {
+            0 => new[] { 1.5f, 4f, 3f, 1.5f, 0.7f, 0.3f, 0.5f },
+            1 => new[] { 0.2f, 2f, 2f, 4f, 3f, 2f, 0.3f },
+            _ => new[] { 0.8f, 3f, 3f, 2.5f, 1.5f, 1f, 0.5f },
+        });
+        string rBeard = PickWeighted(rng, Catalog.Beards, frame == 0
+            ? new[] { 4f, 2f, 2f, 1.5f, 1f }
+            : new[] { 1f, 0f, 0f, 0f, 0f });
         string rSleeves = rng.Pick(Catalog.Sleeves);
+        string rNose = rng.Pick(Catalog.Noses);
+        string rOutfit = rng.Chance(0.5) ? "casual" : "adventurer";
         string rSkin = rng.Pick(Catalog.SkinTones);
         string rHairCol = rng.Pick(Catalog.HairColors);
         string rEyes = rng.Pick(Catalog.EyeColors);
         string rShirt = rng.Pick(Catalog.ShirtColors);
         string rPants = rng.Pick(Catalog.PantsColors);
         string rShoes = rng.Pick(Catalog.ShoeColors);
+        string rJacket = rng.Pick(Catalog.JacketColors);
         double rArmed = rng.NextDouble();
         // ---------------------------------------------------------------------------------
 
@@ -64,14 +96,22 @@ public static class SpecResolver
         if (r.Height < 0.3f || r.Height > 5f) errors.Add($"body.height must be between 0.3 and 5 metres, got {r.Height}");
         r.Build = body.Build ?? rBuild;
         if (r.Build < 0 || r.Build > 1) errors.Add($"body.build must be between 0 and 1, got {r.Build}");
-        r.HeadSize = body.HeadSize ?? rHeadSize;
-        if (r.HeadSize < 0 || r.HeadSize > 1) errors.Add($"body.headSize must be between 0 and 1, got {r.HeadSize}");
+        r.HeadSize = Slider(body.HeadSize, rHeadSize, "body.headSize", errors);
+        r.Shoulders = Slider(body.Shoulders, rShoulders, "body.shoulders", errors);
+        r.Chest = Slider(body.Chest, rChest, "body.chest", errors);
+        r.Waist = Slider(body.Waist, rWaist, "body.waist", errors);
+        r.Hips = Slider(body.Hips, rHips, "body.hips", errors);
+        r.Belly = Slider(body.Belly, rBelly, "body.belly", errors);
+        r.Muscle = Slider(body.Muscle, rMuscle, "body.muscle", errors);
+        r.Bust = Slider(body.Bust, rBust, "body.bust", errors);
 
         var parts = spec.Parts ?? new PartsSpec();
         r.Head = CheckChoice(parts.Head ?? rHead, Catalog.Heads, "parts.head", errors);
         r.Hair = CheckChoice(parts.Hair ?? rHair, Catalog.Hair, "parts.hair", errors);
         r.Beard = CheckChoice(parts.Beard ?? rBeard, Catalog.Beards, "parts.beard", errors);
         r.Sleeves = CheckChoice(parts.Sleeves ?? rSleeves, Catalog.Sleeves, "parts.sleeves", errors);
+        r.Nose = CheckChoice(parts.Nose ?? rNose, Catalog.Noses, "parts.nose", errors);
+        r.Outfit = CheckChoice(parts.Outfit ?? rOutfit, Catalog.Outfits, "parts.outfit", errors);
 
         var pal = spec.Palette ?? new PaletteSpec();
         r.Skin = CheckColor(pal.Skin ?? rSkin, "palette.skin", errors);
@@ -80,6 +120,7 @@ public static class SpecResolver
         r.Shirt = CheckColor(pal.Shirt ?? rShirt, "palette.shirt", errors);
         r.Pants = CheckColor(pal.Pants ?? rPants, "palette.pants", errors);
         r.Shoes = CheckColor(pal.Shoes ?? rShoes, "palette.shoes", errors);
+        r.Jacket = CheckColor(pal.Jacket ?? rJacket, "palette.jacket", errors);
 
         r.Animations = spec.Animations != null ? new List<string>(spec.Animations) : new List<string>(Catalog.Animations);
         foreach (var a in r.Animations)
@@ -130,6 +171,13 @@ public static class SpecResolver
 
         if (errors.Count > 0) throw new SpecException(errors);
         return r;
+    }
+
+    private static float Slider(float? value, float random, string field, List<string> errors)
+    {
+        float v = value ?? random;
+        if (v < 0 || v > 1) errors.Add($"{field} must be between 0 and 1, got {v}");
+        return v;
     }
 
     private static string PickWeighted(Rng rng, string[] items, float[] weights)

@@ -12,7 +12,7 @@ namespace VoxCrit.Generation;
 public sealed class GeneratedCharacter
 {
     public ResolvedSpec Spec = null!;
-    public BodyLayout Layout = null!;
+    public Anatomy Anatomy = null!;
     public float VoxelSize;
     public Skeleton Skeleton = null!;
     public VoxelVolume Volume = null!;

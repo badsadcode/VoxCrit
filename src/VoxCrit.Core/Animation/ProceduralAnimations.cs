@@ -9,13 +9,18 @@ namespace VoxCrit.Animation;
 /// Animations generated from the body's proportions, so a short-legged character gets a shorter
 /// stride instead of a stretched copy of someone else's walk.
 ///
-/// Angle conventions (bind pose has identity rotations, limbs point straight down):
+/// The bind pose is an A-pose; both clips first lower the arms towards the body (<see cref="ArmsDown"/>).
+///
+/// Angle conventions (bind pose has identity rotations, legs point straight down):
 ///   rotation about +X by a positive angle swings a hanging limb BACKWARDS (towards -Z);
 ///   rotation about +X by a positive angle tips an upright bone FORWARDS (towards +Z).
 /// </summary>
 public static class ProceduralAnimations
 {
     private const int KeysPerSecond = 30;
+
+    /// <summary>How far the arms come down from the A-pose (radians); they end ~8° away from the body.</summary>
+    private static readonly float ArmsDown = (Anatomy.ArmAngleDegrees - 8f) * MathF.PI / 180f;
 
     public static AnimationClip Idle(GeneratedCharacter c)
     {
@@ -29,8 +34,8 @@ public static class ProceduralAnimations
             pose.Rot[Neck] = RotX(-0.02f * MathF.Sin(w));
             pose.Rot[Head] = RotY(0.06f * MathF.Sin(w * 1 + 1.3f)); // a slow glance; integer harmonic keeps the loop seamless
             float sway = 0.03f * MathF.Sin(w);
-            pose.Rot[LeftUpperArm] = Mul(RotX(sway), RotZ(0.05f));
-            pose.Rot[RightUpperArm] = Mul(RotX(-sway), RotZ(-0.05f));
+            pose.Rot[LeftUpperArm] = Mul(RotZ(-ArmsDown), RotX(sway));
+            pose.Rot[RightUpperArm] = Mul(RotZ(ArmsDown), RotX(-sway));
             pose.Rot[LeftLowerArm] = RotX(-0.08f);
             pose.Rot[RightLowerArm] = RotX(-0.08f);
             pose.HipsOffset = new Vector3(0, -0.006f * c.Spec.Height * (1 - MathF.Cos(w)) * 0.5f, 0);
@@ -40,9 +45,7 @@ public static class ProceduralAnimations
 
     public static AnimationClip Walk(GeneratedCharacter c)
     {
-        var L = c.Layout;
-        float s = c.VoxelSize;
-        float legLen = L.LegH * s;              // hip joint to sole
+        float legLen = c.Anatomy.HipY * c.VoxelSize; // hip joint to sole
         const float legSwing = 0.45f;           // radians, thigh amplitude
         const float knee = 0.75f, armSwing = 0.4f;
 
@@ -83,8 +86,8 @@ public static class ProceduralAnimations
 
             // Arms counter-swing; elbows bend more when the arm is in front.
             float armL = armSwing * sinW, armR = -armSwing * sinW;
-            pose.Rot[LeftUpperArm] = Mul(RotX(armL), RotZ(0.06f));
-            pose.Rot[RightUpperArm] = Mul(RotX(armR), RotZ(-0.06f));
+            pose.Rot[LeftUpperArm] = Mul(RotZ(-ArmsDown), RotX(armL));
+            pose.Rot[RightUpperArm] = Mul(RotZ(ArmsDown), RotX(armR));
             pose.Rot[LeftLowerArm] = RotX(-(0.15f + 0.35f * MathF.Max(0, -sinW)));
             pose.Rot[RightLowerArm] = RotX(-(0.15f + 0.35f * MathF.Max(0, sinW)));
             return pose;

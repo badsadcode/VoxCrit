@@ -42,30 +42,6 @@ public struct Rgba : IEquatable<Rgba>
     public override string ToString() => ToHex();
 }
 
-/// <summary>
-/// Fixed palette slots. Every voxel stores one of these indices; the exported texture is a 16x16 palette
-/// (MagicaVoxel-style 256 entries), so the whole character uses a single material.
-/// </summary>
-public static class PaletteSlot
-{
-    public const byte Empty = 0;
-    public const byte Skin = 1;
-    public const byte Hair = 2;
-    public const byte Eyes = 3;
-    public const byte Shirt = 4;
-    public const byte Pants = 5;
-    public const byte Shoes = 6;
-    public const byte Belt = 7;
-    public const byte Mouth = 8;
-    public const byte Stubble = 9;
-    public const byte Metal = 10;
-    public const byte MetalDark = 11;
-    public const byte Gold = 12;
-    public const byte Leather = 13;
-    public const byte Wood = 14;
-    public const byte EyeWhite = 15;
-}
-
 public sealed class Palette
 {
     public const int Size = 16; // 16 x 16 texels

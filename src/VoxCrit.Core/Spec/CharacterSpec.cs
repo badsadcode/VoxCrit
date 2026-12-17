@@ -36,6 +36,15 @@ public sealed class BodySpec
     public float? Build { get; set; }
     /// <summary>0 = realistic head size, 1 = chibi.</summary>
     public float? HeadSize { get; set; }
+
+    // Shape sliders, all 0..1. Together they cover slim, heavy, athletic and curvy bodies.
+    public float? Shoulders { get; set; }
+    public float? Chest { get; set; }
+    public float? Waist { get; set; }
+    public float? Hips { get; set; }
+    public float? Belly { get; set; }
+    public float? Muscle { get; set; }
+    public float? Bust { get; set; }
 }
 
 public sealed class PartsSpec
@@ -44,6 +53,9 @@ public sealed class PartsSpec
     public string? Hair { get; set; }
     public string? Beard { get; set; }
     public string? Sleeves { get; set; }
+    public string? Nose { get; set; }
+    /// <summary>"base" (underwear), "casual" or "adventurer".</summary>
+    public string? Outfit { get; set; }
 }
 
 public sealed class PaletteSpec
@@ -54,6 +66,7 @@ public sealed class PaletteSpec
     public string? Shirt { get; set; }
     public string? Pants { get; set; }
     public string? Shoes { get; set; }
+    public string? Jacket { get; set; }
 }
 
 public sealed class EquipmentSpec

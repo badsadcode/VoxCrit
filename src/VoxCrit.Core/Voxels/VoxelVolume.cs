@@ -28,7 +28,7 @@ public sealed class VoxelVolume
 
     public void Set(int x, int y, int z, byte color, byte bone)
     {
-        if (color == PaletteSlot.Empty) _cells.Remove((x, y, z));
+        if (color == Mat.Empty) _cells.Remove((x, y, z));
         else _cells[(x, y, z)] = new Voxel(color, bone);
     }
 

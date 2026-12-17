@@ -2,10 +2,10 @@
   "$schema": "../schema/character.schema.json",
   "name": "Brom",
   "seed": 7,
-  "resolution": 24,
-  "body": { "height": 1.75, "build": 0.8, "headSize": 0.35 },
-  "parts": { "head": "box", "hair": "short", "beard": "full", "sleeves": "short" },
-  "palette": { "skin": "#e0ac69", "hair": "#7b4a26", "shirt": "#8b2e2e", "pants": "#4b3a2a", "shoes": "#2b2118" },
+  "resolution": 40,
+  "body": { "height": 1.75, "build": 0.8, "headSize": 0.45, "shoulders": 0.8, "chest": 0.7, "waist": 0.7, "hips": 0.4, "belly": 0.45, "muscle": 0.5, "bust": 0 },
+  "parts": { "head": "box", "hair": "short", "beard": "full", "nose": "big", "outfit": "adventurer" },
+  "palette": { "skin": "#e0ac69", "hair": "#a8501f", "shirt": "#cfc6b0", "pants": "#4b3a2a", "shoes": "#5a3a22", "jacket": "#5b6b3a" },
   "equipment": {
     "hand_r": { "item": "sword", "export": "node+mesh" },
     "back":   { "export": "node" }

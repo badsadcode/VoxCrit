@@ -6,48 +6,186 @@
   "type": "object",
   "additionalProperties": false,
   "properties": {
-    "$schema": { "type": "string" },
-    "name": { "type": "string", "description": "Character name; also the root node name in the export." },
-    "species": { "enum": ["human"], "default": "human" },
-    "seed": { "type": "integer", "minimum": 0, "description": "Seed for every value not given explicitly." },
+    "$schema": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string",
+      "description": "Character name; also the root node name in the export."
+    },
+    "species": {
+      "enum": [
+        "human"
+      ],
+      "default": "human"
+    },
+    "seed": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Seed for every value not given explicitly."
+    },
     "resolution": {
-      "type": "integer", "minimum": 8, "maximum": 64, "default": 24,
-      "description": "Body height in voxels: the style knob. 8 = chunky, 48 = detailed."
+      "type": "integer",
+      "minimum": 8,
+      "maximum": 64,
+      "default": 40,
+      "description": "Body height in voxels: the style knob. 8 = chunky, 40 = default, 64 = most detailed."
     },
     "body": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "height": { "type": "number", "minimum": 0.3, "maximum": 5, "description": "Metres, feet to top of head (excluding hair)." },
-        "build": { "type": "number", "minimum": 0, "maximum": 1, "description": "0 = slim, 1 = broad." },
-        "headSize": { "type": "number", "minimum": 0, "maximum": 1, "description": "0 = realistic proportions, 1 = chibi." }
+        "height": {
+          "type": "number",
+          "minimum": 0.3,
+          "maximum": 5,
+          "description": "Metres, feet to top of head (excluding hair)."
+        },
+        "build": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "0 = slim, 1 = broad."
+        },
+        "headSize": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "0 = realistic proportions, 1 = chibi."
+        },
+        "shoulders": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "0 = narrow, 1 = broad."
+        },
+        "chest": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "0 = flat, 1 = deep chest."
+        },
+        "waist": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "0 = narrow, 1 = thick."
+        },
+        "hips": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "0 = narrow, 1 = wide."
+        },
+        "belly": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "0 = flat, 1 = big belly."
+        },
+        "muscle": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "0 = soft, 1 = muscular."
+        },
+        "bust": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "0 = none, 1 = large."
+        }
       }
     },
     "parts": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "head": { "enum": ["box", "round", "long"] },
-        "hair": { "enum": ["bald", "short", "long", "mohawk"] },
-        "beard": { "enum": ["none", "stubble", "full"] },
-        "sleeves": { "enum": ["short", "long"] }
+        "head": {
+          "enum": [
+            "box",
+            "round",
+            "long"
+          ]
+        },
+        "hair": {
+          "enum": [
+            "bald",
+            "short",
+            "messy",
+            "long",
+            "ponytail",
+            "bun",
+            "mohawk"
+          ]
+        },
+        "beard": {
+          "enum": [
+            "none",
+            "stubble",
+            "short",
+            "full",
+            "mustache"
+          ]
+        },
+        "sleeves": {
+          "enum": [
+            "short",
+            "long"
+          ]
+        },
+        "nose": {
+          "enum": [
+            "small",
+            "button",
+            "big"
+          ]
+        },
+        "outfit": {
+          "enum": [
+            "base",
+            "casual",
+            "adventurer"
+          ],
+          "description": "base = underwear only, casual = shirt/pants/shoes/belt, adventurer = open jacket, boots, gloves, pouches."
+        }
       }
     },
     "palette": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "skin": { "$ref": "#/$defs/color" },
-        "hair": { "$ref": "#/$defs/color" },
-        "eyes": { "$ref": "#/$defs/color" },
-        "shirt": { "$ref": "#/$defs/color" },
-        "pants": { "$ref": "#/$defs/color" },
-        "shoes": { "$ref": "#/$defs/color" }
+        "skin": {
+          "$ref": "#/$defs/color"
+        },
+        "hair": {
+          "$ref": "#/$defs/color"
+        },
+        "eyes": {
+          "$ref": "#/$defs/color"
+        },
+        "shirt": {
+          "$ref": "#/$defs/color"
+        },
+        "pants": {
+          "$ref": "#/$defs/color"
+        },
+        "shoes": {
+          "$ref": "#/$defs/color"
+        },
+        "jacket": {
+          "$ref": "#/$defs/color"
+        }
       }
     },
     "animations": {
       "type": "array",
-      "items": { "enum": ["idle", "walk"] },
+      "items": {
+        "enum": [
+          "idle",
+          "walk"
+        ]
+      },
       "uniqueItems": true,
       "description": "Animations to generate. Default: all available."
     },
@@ -58,9 +196,20 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "item": { "enum": ["sword", null], "description": "Item id, or null/omitted for an empty slot." },
+          "item": {
+            "enum": [
+              "sword",
+              null
+            ],
+            "description": "Item id, or null/omitted for an empty slot."
+          },
           "export": {
-            "enum": ["node", "mesh", "node+mesh", "merged"],
+            "enum": [
+              "node",
+              "mesh",
+              "node+mesh",
+              "merged"
+            ],
             "default": "node+mesh",
             "description": "node: empty attachment node only. mesh: item mesh, no slot node. node+mesh: slot node with the item mesh under it. merged: item welded into the body mesh (one draw call, not removable)."
           }
@@ -73,19 +222,55 @@
       "additionalProperties": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["bone"],
+        "required": [
+          "bone"
+        ],
         "properties": {
           "bone": {
-            "enum": ["Hips", "Spine", "Chest", "Neck", "Head", "LeftUpperArm", "LeftLowerArm", "LeftHand", "RightUpperArm", "RightLowerArm", "RightHand", "LeftUpperLeg", "LeftLowerLeg", "LeftFoot", "RightUpperLeg", "RightLowerLeg", "RightFoot"]
+            "enum": [
+              "Hips",
+              "Spine",
+              "Chest",
+              "Neck",
+              "Head",
+              "LeftUpperArm",
+              "LeftLowerArm",
+              "LeftHand",
+              "RightUpperArm",
+              "RightLowerArm",
+              "RightHand",
+              "LeftUpperLeg",
+              "LeftLowerLeg",
+              "LeftFoot",
+              "RightUpperLeg",
+              "RightLowerLeg",
+              "RightFoot"
+            ]
           },
-          "offset": { "$ref": "#/$defs/vec3", "description": "Metres from the bone pivot." },
-          "rotation": { "$ref": "#/$defs/vec3", "description": "Euler degrees, applied X then Y then Z." }
+          "offset": {
+            "$ref": "#/$defs/vec3",
+            "description": "Metres from the bone pivot."
+          },
+          "rotation": {
+            "$ref": "#/$defs/vec3",
+            "description": "Euler degrees, applied X then Y then Z."
+          }
         }
       }
     }
   },
   "$defs": {
-    "color": { "type": "string", "pattern": "^#?[0-9a-fA-F]{6}$" },
-    "vec3": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 }
+    "color": {
+      "type": "string",
+      "pattern": "^#?[0-9a-fA-F]{6}$"
+    },
+    "vec3": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    }
   }
 }

@@ -15,13 +15,16 @@ public sealed class ResolvedSpec
     public float Height;
     public float Build;
     public float HeadSize;
+    public float Shoulders, Chest, Waist, Hips, Belly, Muscle, Bust;
 
     public string Head = "box";
     public string Hair = "short";
     public string Beard = "none";
     public string Sleeves = "short";
+    public string Nose = "button";
+    public string Outfit = "casual";
 
-    public Rgba Skin, HairColor, Eyes, Shirt, Pants, Shoes;
+    public Rgba Skin, HairColor, Eyes, Shirt, Pants, Shoes, Jacket;
 
     public List<string> Animations = new();
     public List<ResolvedEquipment> Equipment = new();
@@ -36,12 +39,16 @@ public sealed class ResolvedSpec
             Species = Species,
             Seed = Seed,
             Resolution = Resolution,
-            Body = new BodySpec { Height = Height, Build = Build, HeadSize = HeadSize },
-            Parts = new PartsSpec { Head = Head, Hair = Hair, Beard = Beard, Sleeves = Sleeves },
+            Body = new BodySpec
+            {
+                Height = Height, Build = Build, HeadSize = HeadSize, Shoulders = Shoulders, Chest = Chest,
+                Waist = Waist, Hips = Hips, Belly = Belly, Muscle = Muscle, Bust = Bust,
+            },
+            Parts = new PartsSpec { Head = Head, Hair = Hair, Beard = Beard, Sleeves = Sleeves, Nose = Nose, Outfit = Outfit },
             Palette = new PaletteSpec
             {
                 Skin = Skin.ToHex(), Hair = HairColor.ToHex(), Eyes = Eyes.ToHex(),
-                Shirt = Shirt.ToHex(), Pants = Pants.ToHex(), Shoes = Shoes.ToHex(),
+                Shirt = Shirt.ToHex(), Pants = Pants.ToHex(), Shoes = Shoes.ToHex(), Jacket = Jacket.ToHex(),
             },
             Animations = new List<string>(Animations),
             Equipment = new Dictionary<string, EquipmentSpec>(),
