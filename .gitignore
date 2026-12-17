@@ -1,0 +1,11 @@
+bin/
+obj/
+*.user
+.vs/
+.idea/
+TestResults/
+node_modules/
+out/
+voxcrit_random/
+*.glb
+!samples/**/*.glb

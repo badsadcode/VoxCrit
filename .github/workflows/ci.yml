@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-test-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Build
+        run: dotnet build -c Release
+
+      - name: Unit tests
+        run: dotnet test -c Release --no-build
+
+      - name: Generate samples
+        run: |
+          CLI="dotnet src/VoxCrit.Cli/bin/Release/net8.0/voxcrit.dll"
+          mkdir -p out
+          $CLI generate samples/brom.json -o out/brom.glb
+          $CLI generate samples/brom.json --resolution 8 -o out/brom_8.glb
+          $CLI generate samples/brom.json --resolution 64 -o out/brom_64.glb
+          for mode in node mesh node+mesh merged; do
+            echo "{\"seed\":5,\"equipment\":{\"hand_r\":{\"item\":\"sword\",\"export\":\"$mode\"}}}" > "out/$mode.json"
+            $CLI generate "out/$mode.json" -o "out/$mode.glb"
+          done
+          $CLI random --count 20 --seed 42 -o out/random
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Khronos glTF validator
+        run: |
+          npm install --no-save gltf-validator
+          node tools/validate_gltf.mjs out/*.glb out/random/*.glb
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Blender import check
+        run: |
+          pip install bpy
+          python tools/blender_check.py out/*.glb out/random/*.glb
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: samples
+          path: out/

@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    VoxCrit.Core: the engine-agnostic generator.
+    Targets netstandard2.1 so the same DLL runs in the CLI, the (future) desktop app,
+    Unity and Godot (.NET). Keep it free of UI and platform dependencies.
+  -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>10</LangVersion>
+    <Nullable>enable</Nullable>
+    <RootNamespace>VoxCrit</RootNamespace>
+    <Version>0.1.0</Version>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.Text.Json" Version="8.0.5" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Spec\character.schema.json" LogicalName="VoxCrit.character.schema.json" />
+  </ItemGroup>
+
+</Project>

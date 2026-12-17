@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/badsadcode/VoxCrit/schema/character.schema.json",
+  "title": "VoxCrit character spec",
+  "description": "A recipe for a voxel character. Every field is optional: anything omitted is filled in deterministically from 'seed'. The same spec always produces the same character.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "name": { "type": "string", "description": "Character name; also the root node name in the export." },
+    "species": { "enum": ["human"], "default": "human" },
+    "seed": { "type": "integer", "minimum": 0, "description": "Seed for every value not given explicitly." },
+    "resolution": {
+      "type": "integer", "minimum": 8, "maximum": 64, "default": 24,
+      "description": "Body height in voxels: the style knob. 8 = chunky, 48 = detailed."
+    },
+    "body": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "height": { "type": "number", "minimum": 0.3, "maximum": 5, "description": "Metres, feet to top of head (excluding hair)." },
+        "build": { "type": "number", "minimum": 0, "maximum": 1, "description": "0 = slim, 1 = broad." },
+        "headSize": { "type": "number", "minimum": 0, "maximum": 1, "description": "0 = realistic proportions, 1 = chibi." }
+      }
+    },
+    "parts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "head": { "enum": ["box", "round", "long"] },
+        "hair": { "enum": ["bald", "short", "long", "mohawk"] },
+        "beard": { "enum": ["none", "stubble", "full"] },
+        "sleeves": { "enum": ["short", "long"] }
+      }
+    },
+    "palette": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "skin": { "$ref": "#/$defs/color" },
+        "hair": { "$ref": "#/$defs/color" },
+        "eyes": { "$ref": "#/$defs/color" },
+        "shirt": { "$ref": "#/$defs/color" },
+        "pants": { "$ref": "#/$defs/color" },
+        "shoes": { "$ref": "#/$defs/color" }
+      }
+    },
+    "animations": {
+      "type": "array",
+      "items": { "enum": ["idle", "walk"] },
+      "uniqueItems": true,
+      "description": "Animations to generate. Default: all available."
+    },
+    "equipment": {
+      "type": "object",
+      "description": "Slot name -> item. Default slots: hand_r, hand_l, back, hip_l, hip_r, head_top (plus any defined under 'slots'). Omit to let the seed decide.",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "item": { "enum": ["sword", null], "description": "Item id, or null/omitted for an empty slot." },
+          "export": {
+            "enum": ["node", "mesh", "node+mesh", "merged"],
+            "default": "node+mesh",
+            "description": "node: empty attachment node only. mesh: item mesh, no slot node. node+mesh: slot node with the item mesh under it. merged: item welded into the body mesh (one draw call, not removable)."
+          }
+        }
+      }
+    },
+    "slots": {
+      "type": "object",
+      "description": "Extra attachment slots (or overrides of default ones).",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["bone"],
+        "properties": {
+          "bone": {
+            "enum": ["Hips", "Spine", "Chest", "Neck", "Head", "LeftUpperArm", "LeftLowerArm", "LeftHand", "RightUpperArm", "RightLowerArm", "RightHand", "LeftUpperLeg", "LeftLowerLeg", "LeftFoot", "RightUpperLeg", "RightLowerLeg", "RightFoot"]
+          },
+          "offset": { "$ref": "#/$defs/vec3", "description": "Metres from the bone pivot." },
+          "rotation": { "$ref": "#/$defs/vec3", "description": "Euler degrees, applied X then Y then Z." }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "color": { "type": "string", "pattern": "^#?[0-9a-fA-F]{6}$" },
+    "vec3": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 }
+  }
+}
